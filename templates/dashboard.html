@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Resources{% endblock %}
+{% block content %}
+<h1>{{ 'My uploads' if mine else 'Resources' }}</h1>
+<form class="toolbar" method="get">
+  {% if mine %}<input type="hidden" name="mine" value="1">{% endif %}
+  <input type="search" name="q" value="{{ q }}" placeholder="Search title, description or filename">
+  <select name="category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c }}" {{ 'selected' if c == category }}>{{ c }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">Search</button>
+  {% if current_user.can_upload %}<a class="btn ghost" href="{{ url_for('main.upload') }}">Upload</a>{% endif %}
+</form>
+
+{% if pagination.items %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Title</th><th>Category</th><th>Uploaded by</th><th>Size</th><th>Date</th><th></th></tr></thead>
+  <tbody>
+  {% for r in pagination.items %}
+    <tr>
+      <td><strong>{{ r.title }}</strong>
+        {% if r.description %}<div class="muted">{{ r.description|truncate(140) }}</div>{% endif %}
+        <div class="muted">{{ r.original_name }} · {{ r.downloads }} download{{ '' if r.downloads == 1 else 's' }}</div></td>
+      <td>{% if r.category %}<span class="pill">{{ r.category }}</span>{% endif %}</td>
+      <td>{{ r.uploader.name }}</td>
+      <td>{{ r.size|filesize }}</td>
+      <td>{{ r.created_at.strftime('%d %b %Y') }}</td>
+      <td>
+        <div class="actions">
+          <a class="btn small" href="{{ url_for('main.download', resource_id=r.id) }}">Download</a>
+          {% if current_user.role == 'admin' or r.uploader_id == current_user.id %}
+          <form method="post" action="{{ url_for('main.delete', resource_id=r.id) }}"
+                onsubmit="return confirm('Delete this resource permanently?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn danger small">Delete</button>
+          </form>
+          {% endif %}
+        </div>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<div class="pager">
+  {% if pagination.has_prev %}<a href="{{ url_for('main.dashboard', page=pagination.prev_num, q=q, category=category, mine=1 if mine else None) }}">← Previous</a>{% endif %}
+  <span class="muted">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+  {% if pagination.has_next %}<a href="{{ url_for('main.dashboard', page=pagination.next_num, q=q, category=category, mine=1 if mine else None) }}">Next →</a>{% endif %}
+</div>
+{% else %}
+<div class="card empty">No resources found.</div>
+{% endif %}
+{% endblock %}

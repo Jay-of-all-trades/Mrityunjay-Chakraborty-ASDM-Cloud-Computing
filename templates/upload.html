@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Upload{% endblock %}
+{% block content %}
+<h1>Upload a resource</h1>
+<div class="card form">
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="title">Title</label>
+    <input id="title" type="text" name="title" maxlength="200" value="{{ request.form.get('title', '') }}" required>
+    <label for="category">Category (e.g. a course or subject)</label>
+    <input id="category" type="text" name="category" maxlength="80" value="{{ request.form.get('category', '') }}">
+    <label for="description">Description</label>
+    <textarea id="description" name="description">{{ request.form.get('description', '') }}</textarea>
+    <label for="file">File</label>
+    <input id="file" type="file" name="file" required>
+    <p class="muted">Maximum size {{ max_mb }} MB.</p>
+    <p class="actions"><button class="btn" type="submit">Upload</button>
+    <a class="btn ghost" href="{{ url_for('main.dashboard') }}">Cancel</a></p>
+  </form>
+</div>
+{% endblock %}

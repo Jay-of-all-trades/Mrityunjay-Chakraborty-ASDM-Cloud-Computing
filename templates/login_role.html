@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ label }} sign in{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>{{ label }} sign in</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" required autofocus>
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" required>
+    <label class="check"><input type="checkbox" name="remember"> Keep me signed in</label>
+    <p><button class="btn" type="submit">Sign in</button></p>
+  </form>
+  {% if role == 'student' and config.ALLOW_REGISTRATION %}
+    <p class="muted">New student? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  {% elif role == 'faculty' %}
+    <p class="muted">Faculty accounts are created by an administrator.</p>
+  {% endif %}
+  <p class="muted"><a href="{{ url_for('auth.login') }}">← Other sign-in options</a></p>
+</div>
+{% endblock %}

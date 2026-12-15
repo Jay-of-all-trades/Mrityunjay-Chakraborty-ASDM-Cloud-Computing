@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>Create account</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="name">Full name</label><input id="name" type="text" name="name" required>
+    <label for="email">Email</label><input id="email" type="email" name="email" required>
+    <label for="department">Department / programme</label><input id="department" type="text" name="department">
+    <label for="password">Password (min 8 characters)</label><input id="password" type="password" name="password" minlength="8" required>
+    <p><button class="btn" type="submit">Register</button></p>
+  </form>
+  <p class="muted">Accounts start as student. An admin can upgrade you to faculty.</p>
+  <p class="muted"><a href="{{ url_for('auth.login_role', role='student') }}">Back to sign in</a></p>
+</div>
+{% endblock %}
