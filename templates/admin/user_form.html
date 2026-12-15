@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit user' if user else 'New user' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit ' ~ user.name if user else 'New user' }}</h1>
+<div class="card form">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="name">Full name</label>
+    <input id="name" type="text" name="name" value="{{ request.form.get('name', user.name if user else '') }}" required>
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" value="{{ request.form.get('email', user.email if user else '') }}" required>
+    <label for="department">Department</label>
+    <input id="department" type="text" name="department" value="{{ request.form.get('department', user.department if user else '') }}">
+    <label for="role">Role</label>
+    <select id="role" name="role">
+      {% set current_role = request.form.get('role', user.role if user else 'student') %}
+      {% for r in roles %}<option value="{{ r }}" {{ 'selected' if r == current_role }}>{{ r|capitalize }}</option>{% endfor %}
+    </select>
+    <label for="password">{{ 'New password (leave blank to keep current)' if user else 'Password (min 8 characters)' }}</label>
+    <input id="password" type="password" name="password" minlength="8" {{ '' if user else 'required' }}>
+    {% if user %}
+    <label class="check"><input type="checkbox" name="active" {{ 'checked' if user.active }}> Account active</label>
+    {% endif %}
+    <p class="actions"><button class="btn" type="submit">Save</button>
+    <a class="btn ghost" href="{{ url_for('admin.users') }}">Cancel</a></p>
+  </form>
+</div>
+{% endblock %}

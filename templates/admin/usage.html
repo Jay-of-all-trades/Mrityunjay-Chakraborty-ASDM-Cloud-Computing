@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Cloud usage{% endblock %}
+{% macro bars(rows, fmt) %}
+  {% for p in rows %}
+  <div class="bar-row"><span class="muted">{{ p.label }}</span>
+    <div class="bar"><span style="width: {{ p.pct }}%"></span></div>
+    <span>{% if fmt == 'bytes' %}{{ p.value|filesize }}{% elif fmt == 'pct' %}{{ '%.1f'|format(p.value) }}%{% else %}{{ '%d'|format(p.value) }}{% endif %}</span></div>
+  {% endfor %}
+{% endmacro %}
+{% block content %}
+<h1>Cloud usage</h1>
+
+<div class="grid">
+  <div class="card stat"><div class="n">{{ total_files }}</div><div class="l">Files stored</div></div>
+  <div class="card stat"><div class="n">{{ total_bytes|filesize }}</div><div class="l">Total storage used</div></div>
+  <div class="card stat"><div class="n">{{ total_downloads }}</div><div class="l">Total downloads</div></div>
+  <div class="card stat"><div class="n">{{ users_by_role.get('admin', 0) + users_by_role.get('faculty', 0) + users_by_role.get('student', 0) }}</div>
+    <div class="l">Users ({{ users_by_role.get('faculty', 0) }} faculty · {{ users_by_role.get('student', 0) }} students · {{ users_by_role.get('admin', 0) }} admins)</div></div>
+</div>
+
+<h2>AWS (CloudWatch)</h2>
+<div class="card">
+  {% if not cloud.enabled %}
+    <p class="muted">S3 isn't configured, so files are stored on local disk. Set <code>S3_BUCKET</code> to see S3 metrics here.</p>
+    <p>Local disk: {{ disk.used|filesize }} used of {{ disk.total|filesize }} ({{ disk.free|filesize }} free)</p>
+  {% elif cloud.error %}
+    <p class="flash error">Couldn't read CloudWatch: {{ cloud.error }}</p>
+    <p class="muted">Check that the instance role allows <code>cloudwatch:GetMetricStatistics</code>.</p>
+  {% else %}
+    <p class="muted">Bucket: <strong>{{ cloud.bucket }}</strong>. S3 storage metrics update once a day, so recent hours may be missing.</p>
+    <h2>Bucket size (14 days)</h2>
+    {% if cloud.bucket_bytes %}{{ bars(cloud.bucket_bytes, 'bytes') }}{% else %}<p class="muted">No data yet.</p>{% endif %}
+    <h2>Object count (14 days)</h2>
+    {% if cloud.object_count %}{{ bars(cloud.object_count, 'count') }}{% else %}<p class="muted">No data yet.</p>{% endif %}
+    {% if cloud.cpu %}<h2>EC2 CPU (last 6 hours)</h2>{{ bars(cloud.cpu, 'pct') }}{% endif %}
+  {% endif %}
+</div>
+
+<h2>Top uploaders by storage</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>User</th><th>Files</th><th>Storage</th></tr></thead>
+  <tbody>
+  {% for name, count, size in by_uploader %}<tr><td>{{ name }}</td><td>{{ count }}</td><td>{{ size|filesize }}</td></tr>
+  {% else %}<tr><td colspan="3" class="empty">No uploads yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+
+<h2>Most downloaded</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Resource</th><th>Uploaded by</th><th>Downloads</th></tr></thead>
+  <tbody>
+  {% for r in top_downloads %}<tr><td>{{ r.title }}</td><td>{{ r.uploader.name }}</td><td>{{ r.downloads }}</td></tr>
+  {% else %}<tr><td colspan="3" class="empty">Nothing downloaded yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<h1>User management</h1>
+<form class="toolbar" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search name or email">
+  <button class="btn" type="submit">Search</button>
+  <a class="btn ghost" href="{{ url_for('admin.new_user') }}">+ New user</a>
+</form>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Status</th><th>Last login</th><th></th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u.name }}</td><td>{{ u.email }}</td>
+      <td><span class="pill {{ u.role }}">{{ u.role }}</span></td>
+      <td>{{ u.department }}</td>
+      <td>{% if u.active %}Active{% else %}<span class="pill off">Deactivated</span>{% endif %}</td>
+      <td>{{ u.last_login.strftime('%d %b %Y %H:%M') if u.last_login else '—' }}</td>
+      <td class="actions">
+        <a class="btn ghost small" href="{{ url_for('admin.edit_user', user_id=u.id) }}">Edit</a>
+        {% if u.id != current_user.id %}
+        <form method="post" action="{{ url_for('admin.delete_user', user_id=u.id) }}" onsubmit="return confirm('Delete this user?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn danger small">Delete</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="empty">No users found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
